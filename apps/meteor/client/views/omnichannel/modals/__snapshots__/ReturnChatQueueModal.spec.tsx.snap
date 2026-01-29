@@ -25,7 +25,7 @@ exports[`renders Default without crashing 1`] = `
                 aria-hidden="true"
                 class="rcx-box rcx-box--full rcx-icon--name-burger-arrow-left rcx-icon rcx-css-zozvgz"
               >
-                
+                
               </i>
             </div>
             <div
@@ -41,13 +41,14 @@ exports[`renders Default without crashing 1`] = `
             <button
               aria-label="Close"
               class="rcx-box rcx-box--full rcx-button--small-square rcx-button--square rcx-button--icon rcx-button rcx-css-trljwa rcx-css-lma364"
+              tabindex="-1"
               type="button"
             >
               <i
                 aria-hidden="true"
                 class="rcx-box rcx-box--full rcx-icon--name-cross rcx-icon rcx-css-4pvxx3"
               >
-                
+                
               </i>
             </button>
           </div>
