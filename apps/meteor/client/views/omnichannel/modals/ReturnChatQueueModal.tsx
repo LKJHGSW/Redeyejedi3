@@ -12,10 +12,10 @@ const ReturnChatQueueModal = ({ onCancel, onMoveChat }: ReturnChatQueueModalProp
 	return (
 		<GenericModal
 			variant='warning'
+			icon='burger-arrow-left'
 			title={t('Return_to_the_queue')}
 			onConfirm={onMoveChat}
 			onCancel={onCancel}
-			onClose={onCancel}
 			confirmText={t('Confirm')}
 		>
 			{t('Would_you_like_to_return_the_queue')}

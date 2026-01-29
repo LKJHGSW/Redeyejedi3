@@ -19,13 +19,13 @@ exports[`renders Default without crashing 1`] = `
             class="rcx-box rcx-box--full rcx-modal__header-inner"
           >
             <div
-              class="rcx-box rcx-box--full rcx-css-trljwa rcx-css-1kjeq0v"
+              class="rcx-box rcx-box--full rcx-css-trljwa rcx-css-1xb12qx"
             >
               <i
                 aria-hidden="true"
-                class="rcx-box rcx-box--full rcx-icon--name-modal-warning rcx-icon rcx-css-zozvgz"
+                class="rcx-box rcx-box--full rcx-icon--name-burger-arrow-left rcx-icon rcx-css-zozvgz"
               >
-                
+                
               </i>
             </div>
             <div
