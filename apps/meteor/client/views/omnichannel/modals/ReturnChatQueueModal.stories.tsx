@@ -1,4 +1,5 @@
 import type { Meta, StoryFn } from '@storybook/react';
+import { fn } from '@storybook/test';
 
 import ReturnChatQueueModal from './ReturnChatQueueModal';
 
@@ -6,11 +7,10 @@ export default {
 	component: ReturnChatQueueModal,
 	parameters: {
 		layout: 'fullscreen',
-		actions: { argTypesRegex: '^on.*' },
 	},
 	args: {
-		onMoveChat: () => {},
-		onCancel: () => {},
+		onMoveChat: fn(),
+		onCancel: fn(),
 	},
 } satisfies Meta<typeof ReturnChatQueueModal>;
 
