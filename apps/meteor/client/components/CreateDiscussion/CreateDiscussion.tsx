@@ -82,15 +82,18 @@ const CreateDiscussion = ({ onClose, defaultParentRoom, parentMessageId, nameSug
 	});
 
 	const handleCreate = async ({ name, parentRoom, encrypted, usernames, firstMessage, topic }: CreateDiscussionFormValues) => {
+		const trimmedName = name.trim();
+
 		createDiscussionMutation.mutate({
 			prid: defaultParentRoom || parentRoom,
-			t_name: name,
+			t_name: trimmedName,
 			users: usernames,
 			reply: encrypted ? undefined : firstMessage,
 			topic,
 			...(parentMessageId && { pmid: parentMessageId }),
 		});
 	};
+
 
 	const getEncryptedHint = useEncryptedRoomDescription('discussion');
 
@@ -162,7 +165,11 @@ const CreateDiscussion = ({ onClose, defaultParentRoom, parentMessageId, nameSug
 							<Controller
 								name='name'
 								control={control}
-								rules={{ required: t('Required_field', { field: t('Name') }) }}
+								rules={{
+									required: t('Required_field', { field: t('Name') }),
+									validate: (value) =>
+									value.trim().length > 0 || t('Required_field', { field: t('Name') }),
+								}}
 								render={({ field }) => (
 									<TextInput
 										id={discussionNameId}
