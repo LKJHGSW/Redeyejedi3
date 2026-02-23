@@ -537,7 +537,6 @@ API.v1.addRoute(
 	},
 );
 
-
 API.v1.addRoute(
 	'chat.starMessage',
 	{ authRequired: true, validateParams: isChatStarMessageProps },
