@@ -426,6 +426,9 @@ const chatEndpoints = API.v1
 			});
 		},
 	)
+	// The difference between `chat.postMessage` and `chat.sendMessage` is that `chat.sendMessage` allows
+	// for passing a value for `_id` and the other one doesn't. Also, `chat.sendMessage` only sends it to
+	// one channel whereas the other one allows for sending to more than one channel at a time.
 	.post(
 		'chat.sendMessage',
 		{
@@ -534,9 +537,6 @@ API.v1.addRoute(
 	},
 );
 
-// The difference between `chat.postMessage` and `chat.sendMessage` is that `chat.sendMessage` allows
-// for passing a value for `_id` and the other one doesn't. Also, `chat.sendMessage` only sends it to
-// one channel whereas the other one allows for sending to more than one channel at a time.
 
 API.v1.addRoute(
 	'chat.starMessage',
