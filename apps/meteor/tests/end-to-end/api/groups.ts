@@ -1668,7 +1668,7 @@ describe('[Groups]', () => {
 					);
 					assert.isDefined(integrationCreated);
 					expect(integrationCreated).to.be.an('object');
-					expect(integrationCreated!._id).to.be.equal(integrationCreatedByAnUser._id);
+					expect(integrationCreated._id).to.be.equal(integrationCreatedByAnUser._id);
 					expect(res.body).to.have.property('offset');
 					expect(res.body).to.have.property('total');
 				});
@@ -2428,7 +2428,7 @@ describe('[Groups]', () => {
 
 		after(() => {
 			assert.isDefined(newGroup.name);
-			return Promise.all([deleteTeam(credentials, newGroup.name!), updatePermission('create-team', ['admin', 'user'])]);
+			return Promise.all([deleteTeam(credentials, newGroup.name), updatePermission('create-team', ['admin', 'user'])]);
 		});
 
 		it('should fail to convert group if lacking edit-room permission', (done) => {

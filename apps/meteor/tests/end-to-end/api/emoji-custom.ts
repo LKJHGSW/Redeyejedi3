@@ -90,8 +90,8 @@ describe('[EmojiCustom]', () => {
 					assert.isDefined(_createdCustomEmoji);
 					assert.isDefined(_withoutAliases);
 
-					createdCustomEmoji = _createdCustomEmoji!;
-					withoutAliases = _withoutAliases!;
+					createdCustomEmoji = _createdCustomEmoji;
+					withoutAliases = _withoutAliases;
 				})
 				.end(done);
 		});
