@@ -838,8 +838,8 @@ describe('[Rooms]', () => {
 					expect(res.body).to.have.nested.property('message._id', message._id);
 					expect(res.body).to.have.nested.property('message.rid', publicChannel._id);
 					assert.isDefined(message.file);
-					expect(res.body).to.have.nested.property('message.file._id', message.file._id);
-					expect(res.body).to.have.nested.property('message.file.type', message.file.type);
+					expect(res.body).to.have.nested.property('message.file._id', message.file!._id);
+					expect(res.body).to.have.nested.property('message.file.type', message.file!.type);
 				});
 
 			void request

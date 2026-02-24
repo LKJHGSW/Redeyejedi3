@@ -89,9 +89,9 @@ const setRoomConfig = ({ roomId, favorite, isDefault }: { roomId: IRoom['_id']; 
 			default: isDefault,
 			favorite: favorite
 				? {
-						defaultValue: true,
-						favorite: false,
-					}
+					defaultValue: true,
+					favorite: false,
+				}
 				: undefined,
 		});
 };
@@ -4193,8 +4193,8 @@ describe('[Users]', () => {
 				expect(roles).to.have.lengthOf(2);
 				const originalCreator = roles.find((role) => role.u._id === credentials['X-User-Id']);
 				assert.isDefined(originalCreator);
-				expect(originalCreator.roles).to.eql(['owner']);
-				expect(originalCreator.u).to.have.property('_id', credentials['X-User-Id']);
+				expect(originalCreator!.roles).to.eql(['owner']);
+				expect(originalCreator!.u).to.have.property('_id', credentials['X-User-Id']);
 			});
 		});
 	});

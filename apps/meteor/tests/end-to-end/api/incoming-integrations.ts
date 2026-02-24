@@ -606,7 +606,7 @@ describe('[Incoming Integrations]', () => {
 					);
 					assert.isDefined(integrationCreatedByAdmin);
 					expect(integrationCreatedByAdmin).to.be.an('object');
-					expect(integrationCreatedByAdmin._id).to.be.equal(integration._id);
+					expect(integrationCreatedByAdmin!._id).to.be.equal(integration._id);
 					expect(res.body).to.have.property('offset');
 					expect(res.body).to.have.property('items');
 					expect(res.body).to.have.property('total');

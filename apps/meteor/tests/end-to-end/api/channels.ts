@@ -2232,7 +2232,7 @@ describe('[Channels]', () => {
 					);
 					assert.isDefined(integrationCreated);
 					expect(integrationCreated).to.be.an('object');
-					expect(integrationCreated._id).to.be.equal(integrationCreatedByAnUser._id);
+					expect(integrationCreated!._id).to.be.equal(integrationCreatedByAnUser._id);
 					expect(res.body).to.have.property('offset');
 					expect(res.body).to.have.property('total');
 				});
@@ -3741,7 +3741,7 @@ describe('[Channels]', () => {
 			await Promise.all([
 				updatePermission('create-team', ['admin', 'user']),
 				updatePermission('edit-room', ['admin', 'owner', 'moderator']),
-				deleteTeam(credentials, testChannel.name),
+				deleteTeam(credentials, testChannel.name!),
 			]);
 		});
 
