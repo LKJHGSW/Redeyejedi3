@@ -272,7 +272,7 @@ const chatSendMessageSchema = {
 			nullable: true,
 		},
 	},
-	required: ['message'],
+	required: ['message', 'rid'],
 	additionalProperties: false,
 };
 
