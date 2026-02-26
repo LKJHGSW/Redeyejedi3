@@ -2,28 +2,6 @@ import type { IRoom, IUser, ISubscription } from '@rocket.chat/core-typings';
 
 import { ajv } from './Ajv';
 
-type E2eSetUserPublicAndPrivateKeysProps = {
-	public_key: string;
-	private_key: string;
-	force?: boolean;
-};
-
-const E2eSetUserPublicAndPrivateKeysSchema = {
-	type: 'object',
-	properties: {
-		public_key: {
-			type: 'string',
-		},
-		private_key: {
-			type: 'string',
-		},
-	},
-	required: ['public_key', 'private_key'],
-	additionalProperties: false,
-};
-
-export const isE2eSetUserPublicAndPrivateKeysProps = ajv.compile<E2eSetUserPublicAndPrivateKeysProps>(E2eSetUserPublicAndPrivateKeysSchema);
-
 type E2eGetUsersOfRoomWithoutKeyProps = { rid: string };
 
 const E2eGetUsersOfRoomWithoutKeySchema = {
@@ -146,9 +124,6 @@ const E2EResetRoomKeySchema = {
 export const isE2EResetRoomKeyProps = ajv.compile<E2EResetRoomKeyProps>(E2EResetRoomKeySchema);
 
 export type E2eEndpoints = {
-	'/v1/e2e.setUserPublicAndPrivateKeys': {
-		POST: (params: E2eSetUserPublicAndPrivateKeysProps) => void;
-	};
 	'/v1/e2e.updateGroupKey': {
 		POST: (params: E2eUpdateGroupKeyProps) => void;
 	};
