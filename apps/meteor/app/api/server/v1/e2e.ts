@@ -37,7 +37,6 @@ type e2eGetUsersOfRoomWithoutKeyParamsGET = {
 	rid: string;
 };
 
-
 type e2eSetUserPublicAndPrivateKeysParamsPOST = {
 	public_key: string;
 	private_key: string;
@@ -69,8 +68,6 @@ const e2eGetUsersOfRoomWithoutKeyParamsGETSchema = {
 	required: ['rid'],
 };
 
-
-
 const e2eSetUserPublicAndPrivateKeysParamsPOSTSchema = {
 	type: 'object',
 	properties: {
@@ -93,9 +90,6 @@ const isE2eSetRoomKeyIdProps = ajv.compile<E2eSetRoomKeyIdProps>(E2eSetRoomKeyId
 const ise2eGetUsersOfRoomWithoutKeyParamsGET = ajv.compile<e2eGetUsersOfRoomWithoutKeyParamsGET>(
 	e2eGetUsersOfRoomWithoutKeyParamsGETSchema,
 );
-
-
-
 
 const ise2eSetUserPublicAndPrivateKeysParamsPOST = ajv.compile<e2eSetUserPublicAndPrivateKeysParamsPOST>(
 	e2eSetUserPublicAndPrivateKeysParamsPOSTSchema,
@@ -172,12 +166,13 @@ const e2eEndpoints = API.v1
 
 			return API.v1.success(result);
 		},
-	).post(
-	'e2e.setUserPublicAndPrivateKeys',
-	{
-		authRequired: true,
-		body: ise2eSetUserPublicAndPrivateKeysParamsPOST,
-		response: {
+	)
+	.post(
+		'e2e.setUserPublicAndPrivateKeys',
+		{
+			authRequired: true,
+			body: ise2eSetUserPublicAndPrivateKeysParamsPOST,
+			response: {
 				400: validateBadRequestErrorResponse,
 				401: validateUnauthorizedErrorResponse,
 				200: ajv.compile<void>({
@@ -188,8 +183,8 @@ const e2eEndpoints = API.v1
 					required: ['success'],
 				}),
 			},
-	},
-	
+		},
+
 		async function action() {
 			// eslint-disable-next-line @typescript-eslint/naming-convention
 			const { public_key, private_key, force } = this.bodyParams;
@@ -202,7 +197,7 @@ const e2eEndpoints = API.v1
 
 			return API.v1.success();
 		},
-);
+	);
 
 API.v1.addRoute(
 	'e2e.fetchMyKeys',
