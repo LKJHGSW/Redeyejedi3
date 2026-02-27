@@ -56,8 +56,6 @@ export class TeamService extends ServiceClassInternal implements ITeamService {
 			throw new Error('invalid-user');
 		}
 
-		// TODO add validations to `data` and `members`
-
 		const membersResult =
 			!members || !Array.isArray(members) || members.length === 0
 				? []
