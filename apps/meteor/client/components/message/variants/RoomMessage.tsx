@@ -15,6 +15,7 @@ import {
 	useCountSelected,
 } from '../../../views/room/MessageList/contexts/SelectedMessagesContext';
 import { useJumpToMessage } from '../../../views/room/MessageList/hooks/useJumpToMessage';
+import { setMessageJumpQueryStringParameter } from '../../../lib/utils/setMessageJumpQueryStringParameter';
 import Emoji from '../../Emoji';
 import IgnoredContent from '../IgnoredContent';
 import MessageHeader from '../MessageHeader';
@@ -69,7 +70,20 @@ const RoomMessage = ({
 			aria-roledescription={t('message')}
 			tabIndex={0}
 			aria-labelledby={`${message._id}-displayName ${message._id}-time ${message._id}-content ${message._id}-read-status`}
-			onClick={selecting ? toggleSelected : undefined}
+			onClick={(e) => {
+				if (selecting) {
+					toggleSelected(e);
+					return;
+				}
+				if (context) {
+					const target = e.target as HTMLElement;
+					if (target.closest('button, a, [role="button"], .rcx-checkbox, .rcx-message-toolbar')) {
+						return;
+					}
+					setMessageJumpQueryStringParameter(message._id);
+				}
+			}}
+			style={{ cursor: selecting || context ? 'pointer' : undefined }}
 			isSelected={selected}
 			isEditing={editing}
 			isPending={message.temp}
