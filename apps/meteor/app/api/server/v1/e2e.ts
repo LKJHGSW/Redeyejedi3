@@ -4,7 +4,6 @@ import {
 	ajv,
 	validateUnauthorizedErrorResponse,
 	validateBadRequestErrorResponse,
-	ise2eUpdateGroupKeyParamsPOST,
 	isE2EProvideUsersGroupKeyProps,
 	isE2EFetchUsersWaitingForGroupKeyProps,
 	isE2EResetRoomKeyProps,
@@ -41,6 +40,12 @@ type e2eSetUserPublicAndPrivateKeysParamsPOST = {
 	public_key: string;
 	private_key: string;
 	force?: boolean;
+};
+
+type e2eUpdateGroupKeyParamsPOST = {
+	uid: string;
+	rid: string;
+	key: string;
 };
 
 const E2eSetRoomKeyIdSchema = {
@@ -85,6 +90,23 @@ const e2eSetUserPublicAndPrivateKeysParamsPOSTSchema = {
 	required: ['public_key', 'private_key'],
 };
 
+const e2eUpdateGroupKeyParamsPOSTSchema = {
+	type: 'object',
+	properties: {
+		uid: {
+			type: 'string',
+		},
+		rid: {
+			type: 'string',
+		},
+		key: {
+			type: 'string',
+		},
+	},
+	additionalProperties: false,
+	required: ['uid', 'rid', 'key'],
+};
+
 const isE2eSetRoomKeyIdProps = ajv.compile<E2eSetRoomKeyIdProps>(E2eSetRoomKeyIdSchema);
 
 const ise2eGetUsersOfRoomWithoutKeyParamsGET = ajv.compile<e2eGetUsersOfRoomWithoutKeyParamsGET>(
@@ -94,6 +116,8 @@ const ise2eGetUsersOfRoomWithoutKeyParamsGET = ajv.compile<e2eGetUsersOfRoomWith
 const ise2eSetUserPublicAndPrivateKeysParamsPOST = ajv.compile<e2eSetUserPublicAndPrivateKeysParamsPOST>(
 	e2eSetUserPublicAndPrivateKeysParamsPOSTSchema,
 );
+
+const ise2eUpdateGroupKeyParamsPOST = ajv.compile<e2eUpdateGroupKeyParamsPOST>(e2eUpdateGroupKeyParamsPOSTSchema);
 
 const e2eEndpoints = API.v1
 	.post(
@@ -120,6 +144,31 @@ const e2eEndpoints = API.v1
 			await setRoomKeyIDMethod(this.userId, rid, keyID);
 
 			return API.v1.success();
+		},
+	)
+	.get(
+		'e2e.fetchMyKeys',
+		{
+			authRequired: true,
+			query: undefined,
+			response: {
+				400: validateBadRequestErrorResponse,
+				401: validateUnauthorizedErrorResponse,
+				200: ajv.compile<{ public_key?: string; private_key?: string }>({
+					type: 'object',
+					properties: {
+						public_key: { type: 'string' },
+						private_key: { type: 'string' },
+						success: { type: 'boolean', enum: [true] },
+					},
+					required: ['success'],
+				}),
+			},
+		},
+		async function action() {
+			const result = await Users.fetchKeysByUserId(this.userId);
+
+			return API.v1.success(result);
 		},
 	)
 	.get(
@@ -172,7 +221,7 @@ const e2eEndpoints = API.v1
 		{
 			authRequired: true,
 			body: ise2eSetUserPublicAndPrivateKeysParamsPOST,
-			response: {
+      response: {
 				400: validateBadRequestErrorResponse,
 				401: validateUnauthorizedErrorResponse,
 				200: ajv.compile<void>({
@@ -184,7 +233,7 @@ const e2eEndpoints = API.v1
 				}),
 			},
 		},
-
+    
 		async function action() {
 			// eslint-disable-next-line @typescript-eslint/naming-convention
 			const { public_key, private_key, force } = this.bodyParams;
@@ -197,7 +246,33 @@ const e2eEndpoints = API.v1
 
 			return API.v1.success();
 		},
+	)
+  .post(
+		'e2e.updateGroupKey',
+		{
+			authRequired: true,
+			body: ise2eUpdateGroupKeyParamsPOST,
+			response: {
+				400: validateBadRequestErrorResponse,
+				401: validateUnauthorizedErrorResponse,
+				200: ajv.compile<void>({
+					type: 'object',
+					properties: {
+						success: { type: 'boolean', enum: [true] },
+					},
+					required: ['success'],
+				}),
+			},
+		},
+		async function action() {
+			const { uid, rid, key } = this.bodyParams;
+
+			await updateGroupKey(rid, uid, key, this.userId);
+
+			return API.v1.success();
+		},
 	);
+
 
 API.v1.addRoute(
 	'e2e.fetchMyKeys',
@@ -209,56 +284,6 @@ API.v1.addRoute(
 			const result = await Users.fetchKeysByUserId(this.userId);
 
 			return API.v1.success(result);
-		},
-	},
-);
-
-/**
- * @openapi
- *  /api/v1/e2e.updateGroupKey:
- *    post:
- *      description: Updates the end-to-end encryption key for a user on a room
- *      security:
- *        - autenticated: {}
- *      requestBody:
- *        description: A tuple containing the user ID, the room ID, and the key
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                uid:
- *                  type: string
- *                rid:
- *                  type: string
- *                key:
- *                  type: string
- *      responses:
- *        200:
- *          content:
- *            application/json:
- *              schema:
- *                $ref: '#/components/schemas/ApiSuccessV1'
- *        default:
- *          description: Unexpected error
- *          content:
- *            application/json:
- *              schema:
- *                $ref: '#/components/schemas/ApiFailureV1'
- */
-API.v1.addRoute(
-	'e2e.updateGroupKey',
-	{
-		authRequired: true,
-		validateParams: ise2eUpdateGroupKeyParamsPOST,
-	},
-	{
-		async post() {
-			const { uid, rid, key } = this.bodyParams;
-
-			await updateGroupKey(rid, uid, key, this.userId);
-
-			return API.v1.success();
 		},
 	},
 );
