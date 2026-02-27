@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 
 import { RestClient } from '@rocket.chat/api-client';
-import type { IMessage, Serialized } from '@rocket.chat/core-typings';
+import type { Serialized } from '@rocket.chat/core-typings';
 import { Emitter } from '@rocket.chat/emitter';
 import type { OperationParams, OperationResult } from '@rocket.chat/rest-typings';
 
@@ -156,20 +156,20 @@ export class RocketchatSdkLegacyImpl extends DDPSDK implements RocketchatSDKLega
 		return this.rest.post('/v1/im.create', { username });
 	}
 
-	sendMessage(message: IMessage | string, rid: string): Promise<Serialized<OperationResult<'POST', '/v1/chat.sendMessage'>>> {
-		return this.rest.post('/v1/chat.sendMessage', {
-			message:
-				typeof message === 'string'
-					? {
-							msg: message,
-							rid,
-						}
-					: {
-							...message,
-							rid,
-						},
-		});
-	}
+	// sendMessage(message: IMessage | string, rid: string): Promise<Serialized<OperationResult<'POST', '/v1/chat.sendMessage'>>> {
+	// 	return this.rest.post('/v1/chat.sendMessage', {
+	// 		message:
+	// 			typeof message === 'string'
+	// 				? {
+	// 						msg: message,
+	// 						rid,
+	// 					}
+	// 				: {
+	// 						...message,
+	// 						rid,
+	// 					},
+	// 	});
+	// }
 
 	resume({ token }: { token: string }): Promise<unknown> {
 		return this.account.loginWithToken(token);
