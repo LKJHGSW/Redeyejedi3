@@ -17,11 +17,10 @@ import type {
 } from '../definition/call';
 import type { ClientContractState, ClientState } from '../definition/client';
 import type { IMediaSignalLogger } from '../definition/logger';
+import type { MediaStreamIdentification, IMediaStreamWrapper } from '../definition/media';
 import type { IWebRTCProcessor, WebRTCInternalStateMap } from '../definition/services';
 import { isPendingState } from './services/states';
 import { serializeError } from './utils/serializeError';
-import type { MediaStreamIdentification } from '../definition/media';
-import type { IMediaStreamWrapper } from '../definition/media/IMediaStreamWrapper';
 import type {
 	ServerMediaSignal,
 	ServerMediaSignalNewCall,
@@ -156,6 +155,12 @@ export class ClientMediaCall implements IClientMediaCall {
 		return this.localCallId;
 	}
 
+	private _screenShareRequested: boolean;
+
+	public get screenShareRequested(): boolean {
+		return this._screenShareRequested;
+	}
+
 	protected webrtcProcessor: IWebRTCProcessor | null = null;
 
 	private acceptedLocally: boolean;
@@ -186,6 +191,8 @@ export class ClientMediaCall implements IClientMediaCall {
 
 	private inputTrack: MediaStreamTrack | null;
 
+	private videoTrack: MediaStreamTrack | null;
+
 	/** localCallId will only be different on calls initiated by this session */
 	private localCallId: string;
 
@@ -208,7 +215,7 @@ export class ClientMediaCall implements IClientMediaCall {
 	constructor(
 		private readonly config: IClientMediaCallConfig,
 		callId: string,
-		{ inputTrack }: { inputTrack?: MediaStreamTrack | null } = {},
+		{ inputTrack, videoTrack }: { inputTrack?: MediaStreamTrack | null; videoTrack?: MediaStreamTrack | null } = {},
 	) {
 		this.emitter = new Emitter<CallEvents>();
 
@@ -227,6 +234,8 @@ export class ClientMediaCall implements IClientMediaCall {
 		this.stateReporterTimeoutHandler = null;
 		this.mayReportStates = true;
 		this.inputTrack = inputTrack || null;
+		this.videoTrack = videoTrack || null;
+		this._screenShareRequested = Boolean(videoTrack);
 		this.creationTimestamp = new Date();
 		this.sentLocalSdp = false;
 		this.receivedRemoteSdp = false;
@@ -469,6 +478,52 @@ export class ClientMediaCall implements IClientMediaCall {
 		}
 	}
 
+	public async setVideoTrack(newVideoTrack: MediaStreamTrack | null): Promise<void> {
+		this.config.logger?.debug('ClientMediaCall.setVideoTrack', Boolean(newVideoTrack));
+		if (newVideoTrack && (this.isOver() || this.hidden)) {
+			return;
+		}
+
+		const hadVideoTrack = Boolean(this.videoTrack);
+
+		this.videoTrack = newVideoTrack;
+		if (this.webrtcProcessor) {
+			await this.webrtcProcessor.setVideoTrack(newVideoTrack);
+		}
+
+		if (newVideoTrack && !hadVideoTrack) {
+			await this.negotiationManager.processNegotiations();
+		}
+	}
+
+	public mayNeedVideoTrack(): boolean {
+		if (this.isOver() || this._ignored || this.hidden) {
+			return false;
+		}
+
+		return this._screenShareRequested;
+	}
+
+	public needsVideoTrack(): boolean {
+		if (!this.mayNeedVideoTrack()) {
+			return false;
+		}
+
+		if (this.role === 'caller') {
+			return this.hasRemoteData;
+		}
+
+		return this.busy;
+	}
+
+	public hasVideoTrack(): boolean {
+		return Boolean(this.videoTrack);
+	}
+
+	public isMissingVideoTrack(): boolean {
+		return !this.hasVideoTrack() && this.mayNeedVideoTrack();
+	}
+
 	public getLocalMediaStream(tag?: string): IMediaStreamWrapper | null {
 		this.config.logger?.debug('ClientMediaCall.getLocalMediaStream', tag);
 		if (!this.mayUseStreams()) {
@@ -668,6 +723,28 @@ export class ClientMediaCall implements IClientMediaCall {
 		if (wasOnHold !== this.webrtcProcessor.held) {
 			this.emitter.emit('trackStateChange');
 		}
+	}
+
+	public setScreenShareRequested(requested: boolean): void {
+		if (this.isOver() || this.hidden) {
+			return;
+		}
+		if (!this.webrtcProcessor && !requested) {
+			return;
+		}
+
+		if (this._screenShareRequested === requested) {
+			return;
+		}
+
+		if (!this.isFeatureAvailable('screen-share')) {
+			return;
+		}
+
+		this.requireWebRTC();
+
+		this._screenShareRequested = requested;
+		this.emitter.emit('screenShareRequestChange');
 	}
 
 	public setContractState(state: 'signed' | 'ignored') {
@@ -1277,6 +1354,7 @@ export class ClientMediaCall implements IClientMediaCall {
 			iceGatheringTimeout,
 			call: this,
 			inputTrack: this.inputTrack,
+			videoTrack: this.videoTrack,
 			...(this.config.iceServers.length && { rtc: { iceServers: this.config.iceServers } }),
 		});
 		this.webrtcProcessor.emitter.on('internalStateChange', (stateName) => this.onWebRTCInternalStateChange(stateName));

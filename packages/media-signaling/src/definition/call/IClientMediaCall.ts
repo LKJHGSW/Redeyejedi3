@@ -19,7 +19,7 @@ export type CallRole = 'caller' | 'callee';
 
 export type CallService = 'webrtc';
 
-export const callFeatureList = ['audio'] as const;
+export const callFeatureList = ['audio', 'screen-share'] as const;
 
 export type CallFeature = (typeof callFeatureList)[number];
 
@@ -102,6 +102,8 @@ export interface IClientMediaCall {
 	/** confirmed indicates if the call exists on the server */
 	readonly confirmed: boolean;
 
+	readonly screenShareRequested: boolean;
+
 	emitter: Emitter<CallEvents>;
 
 	getLocalMediaStream(tag?: string): IMediaStreamWrapper | null;
@@ -112,6 +114,7 @@ export interface IClientMediaCall {
 	hangup(): void;
 	setMuted(muted: boolean): void;
 	setHeld(onHold: boolean): void;
+	setScreenShareRequested(requested: boolean): void;
 	transfer(callee: { type: CallActorType; id: string }): void;
 
 	sendDTMF(dtmf: string, duration?: number): void;
