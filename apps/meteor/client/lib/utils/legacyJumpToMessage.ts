@@ -19,16 +19,23 @@ export const legacyJumpToMessage = async (message: IMessage) => {
 			routeParamsOverrides: { tab: 'thread', context: message.tmid || message._id },
 			replace: RoomManager.opened === message.rid,
 		});
-		await RoomHistoryManager.getSurroundingMessages(message);
+
+		if (message.tcount) {
+			await RoomHistoryManager.getSurroundingMessages(message, false);
+		} else if (!RoomHistoryManager.isLoaded(message.rid)) {
+			// Load room history if room is not loaded
+			await RoomHistoryManager.getMore(message.rid);
+		}
+
 		return;
 	}
 
 	if (RoomManager.opened === message.rid) {
-		await RoomHistoryManager.getSurroundingMessages(message);
+		await RoomHistoryManager.getSurroundingMessages(message, false);
 		return;
 	}
 
 	await goToRoomById(message.rid);
 
-	await RoomHistoryManager.getSurroundingMessages(message);
+	await RoomHistoryManager.getSurroundingMessages(message, false);
 };
