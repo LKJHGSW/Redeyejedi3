@@ -1,8 +1,9 @@
 import { OngoingCall, NewCall, IncomingCall, OutgoingCall, IncomingCallTransfer, OutgoingCallTransfer } from '..';
-import { useMediaCallContext } from '../../context';
+import { useMediaCallViewContext } from '../../context/MediaCallViewContext';
 
 const MediaCallWidget = () => {
-	const { state, hidden, transferredBy } = useMediaCallContext();
+	const { sessionState } = useMediaCallViewContext();
+	const { state, hidden, transferredBy } = sessionState;
 
 	if (hidden) {
 		return null;

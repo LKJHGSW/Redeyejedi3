@@ -2,12 +2,13 @@ import { Button, ButtonGroup } from '@rocket.chat/fuselage';
 import { useTranslation } from 'react-i18next';
 
 import { PeerInfo, Widget, WidgetFooter, WidgetHandle, WidgetHeader, WidgetContent, DevicePicker, WidgetInfo } from '../../components';
-import { useMediaCallContext } from '../../context';
+import { useMediaCallViewContext } from '../../context/MediaCallViewContext';
 
 const OutgoingCallTransfer = () => {
 	const { t } = useTranslation();
 
-	const { onEndCall, peerInfo, connectionState, transferredBy } = useMediaCallContext();
+	const { sessionState, onEndCall } = useMediaCallViewContext();
+	const { peerInfo, connectionState, transferredBy } = sessionState;
 
 	if (!peerInfo) {
 		throw new Error('Peer info is required');
