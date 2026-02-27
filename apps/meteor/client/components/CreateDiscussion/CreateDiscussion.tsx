@@ -92,15 +92,18 @@ const CreateDiscussion = ({
 	});
 
 	const handleCreate = async ({ name, parentRoom, encrypted, usernames, firstMessage, topic }: CreateDiscussionFormValues) => {
+		const trimmedName = name.trim();
+
 		createDiscussionMutation.mutate({
 			prid: defaultParentRoom || parentRoom,
-			t_name: name,
+			t_name: trimmedName,
 			users: usernames,
 			reply: encrypted ? undefined : firstMessage,
 			topic,
 			...(parentMessageId && { pmid: parentMessageId }),
 		});
 	};
+
 
 	const getEncryptedHint = useEncryptedRoomDescription('discussion');
 
@@ -132,6 +135,21 @@ const CreateDiscussion = ({
 						{defaultParentRoom && (
 							<Controller
 								control={control}
+								rules={{
+									required: t('Required_field', { field: t('Name') }),
+									validate: (value) =>
+									value.trim().length > 0 || t('Required_field', { field: t('Name') }),
+								}}
+								render={({ field }) => (
+									<TextInput
+										id={discussionNameId}
+										{...field}
+										aria-invalid={Boolean(errors.name)}
+										aria-required='true'
+										aria-describedby={`${discussionNameId}-error ${discussionNameId}-hint`}
+										addon={<Icon name='baloons' size='x20' />}
+									/>
+								)}
 								name='parentRoom'
 								render={() => <DefaultParentRoomField defaultParentRoom={defaultParentRoom} id={parentRoomId} />}
 							/>
